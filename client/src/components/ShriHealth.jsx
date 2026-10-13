@@ -92,16 +92,20 @@ const MODULES = [
 
 const byId = Object.fromEntries(MODULES.map((m) => [m.id, m]));
 
-/* How a visit moves through the platform, left to right: the four modules,
-   with reminders and follow-up as steps of their own after pharmacy and lab.
-   Module steps take their icons and colour from the module; the two extra
-   steps carry their own. */
+/* How a visit moves through the platform, left to right: each module as its
+   own step, with reminders and follow-up as one step after pharmacy and lab.
+   Module steps take their icons and colour from the module; the reminders
+   step carries its own. */
 const FLOW = [
   { modules: ['care-entry'], label: 'Care Entry', note: 'Registration & triage' },
   { modules: ['doctor'], label: 'Clinician', note: 'Consultation & orders' },
-  { modules: ['pharma', 'laboratory'], label: 'Pharmacy & Lab', note: 'Dispensing & tests' },
-  { icons: [{ Icon: BellRing, accent: '#0e94b0' }], label: 'Reminders', note: 'Appointments, refills & results' },
-  { icons: [{ Icon: CalendarClock, accent: '#e2683c' }], label: 'Follow-up', note: 'Visits & check-ins' },
+  { modules: ['pharma'], label: 'Pharmacy', note: 'Prescriptions & dispensing' },
+  { modules: ['laboratory'], label: 'Laboratory', note: 'Samples, tests & results' },
+  {
+    icons: [{ Icon: BellRing, accent: '#0e94b0' }, { Icon: CalendarClock, accent: '#e2683c' }],
+    label: 'Reminders & Follow-up',
+    note: 'Appointments, refills & visits',
+  },
   { modules: ['procurement'], label: 'Procurement', note: 'Stock & suppliers' },
 ].map((step) => ({ ...step, icons: step.icons ?? step.modules.map((id) => byId[id]) }));
 
