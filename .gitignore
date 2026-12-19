@@ -20,6 +20,20 @@
 /UN_USED_FILES/
 
 
+# ── Brand assets ──
+# Logo SVG/PNG exports and the colour palette, made for outside design work
+# (e.g. the ambulance livery). Kept on disk, never pushed.
+/brand-assets/
+
+
+# ── Backend services ──
+# server/ holds backend code. The Stroke AI Pathway demo is its own private
+# repo (shri-ai-org/DeepISLES_MRI), cloned here for local runs: it keeps its
+# own git history, and its .env (upload password) and weights/ never belong
+# in this repo.
+/server/DeepISLES_MRI/
+
+
 # ── Dependencies ──
 # Rebuilt from package-lock.json by `npm ci`; the lockfile stays committed.
 node_modules/

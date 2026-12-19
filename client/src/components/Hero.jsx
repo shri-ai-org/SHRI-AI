@@ -1,8 +1,8 @@
 import { useId } from 'react';
 import { m, MotionConfig } from 'framer-motion';
 import {
-  Activity, ArrowRight, Brain, ChartColumn, ChevronRight, ClipboardList,
-  Crosshair, Dna, HeartPulse, Radar, Scan, ScanLine, Users,
+  Activity, ArrowRight, Brain, BrainCircuit, ChartColumn, ChevronRight, ClipboardList,
+  Crosshair, Dna, HeartPulse, MapPinned, Radar, Ruler, Scan, ScanLine, Users,
 } from 'lucide-react';
 
 /**
@@ -15,7 +15,8 @@ import {
  *
  * SHRI Health, the hospital platform and the current priority, leads the
  * platforms as a full-width featured card with its own dark look and
- * problem-first copy; Stroke AI and OncoTrace AI follow as two equal cards.
+ * problem-first copy; Stroke AI, OncoTrace AI and the Stroke AI Pathway demo
+ * follow as three equal cards.
  *
  * Every illustration has its own box and never sits behind text: each card's
  * art is its own grid column beside the feature list (the reference layout),
@@ -71,6 +72,7 @@ const Emblem = ({ kind, className = '' }) => {
   const paint = `url(#${id})`;
   const art = {
     brain: <Brain size={46} strokeWidth={1.2} color={paint} aria-hidden="true" />,
+    pathway: <BrainCircuit size={46} strokeWidth={1.2} color={paint} aria-hidden="true" />,
     ribbon: <RibbonArt paint={paint} />,
     hospital: <HospitalArt paint={paint} />,
   }[kind];
@@ -115,6 +117,16 @@ const HERO_POINTS = [
   { Icon: Activity, label: 'Real-time Monitoring', vars: accentVars('#1f9e9a', '#6fd3cf', '31, 158, 154') },
 ];
 
+/* Where the Stroke AI Pathway card leads: the demo at /stroke/ on this site
+   (nginx proxies /stroke/ to the DeepISLES_MRI container; its .env has
+   PUBLIC_BASE_PATH=/stroke). `npm run dev` points it at the demo running
+   locally instead (server/DeepISLES_MRI, scripts/start_local.sh); every
+   build uses /stroke/. */
+const STROKE_PATHWAY = {
+  href: import.meta.env.DEV ? 'http://127.0.0.1:8791/' : '/stroke/',
+  external: true,
+};
+
 const MODULE_CARDS = [
   {
     id: 'stroke',
@@ -154,6 +166,28 @@ const MODULE_CARDS = [
     href: 'https://oncotrace-ai.org',
     external: true,
     vars: { ...accentVars('#b52a6b', '#e67aa6', '181, 42, 107'), '--c-tint-1': '#fbe1ee', '--c-tint-2': '#f5ecfc' },
+  },
+  {
+    // The DeepISLES MRI demo (shri-ai-org/DeepISLES_MRI, kept in server/),
+    // at /stroke/ on this site. See STROKE_PATHWAY above.
+    id: 'stroke-pathway',
+    title: 'Stroke AI Pathway',
+    tagline: 'MRI Stroke Lesion Analysis with DeepISLES · Research Use Only',
+    emblem: 'pathway',
+    // Sample case 3 from the demo, with the AI's lesion outline as the demo
+    // draws it (orange, teal edge), cut out onto transparency.
+    image: '/images/home/stroke-pathway-mri.webp',
+    imageSize: [347, 460],
+    cutout: true,
+    features: [
+      { Icon: ScanLine, label: 'DWI, ADC & FLAIR MRI' },
+      { Icon: Crosshair, label: 'AI Lesion Outline' },
+      { Icon: Ruler, label: 'Lesion Volume' },
+      { Icon: MapPinned, label: 'Vascular Territory' },
+    ],
+    cta: 'Stroke AI Pathway Demo',
+    ...STROKE_PATHWAY,
+    vars: { ...accentVars('#6a5acd', '#a99ff0', '106, 90, 205', '#5546b3'), '--c-tint-1': '#e7e3fb', '--c-tint-2': '#f3f1ff' },
   },
 ];
 
@@ -404,7 +438,7 @@ const Hero = () => {
            sit under text at any width. */
         .hh-modules {
           display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+          grid-template-columns: repeat(3, minmax(0, 1fr));
           gap: clamp(1.5rem, 2.6vw, 2.75rem);
         }
         .hh-card {
