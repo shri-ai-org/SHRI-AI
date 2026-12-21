@@ -187,7 +187,7 @@ const MODULE_CARDS = [
     ],
     cta: 'Stroke AI Pathway Demo',
     ...STROKE_PATHWAY,
-    vars: { ...accentVars('#6a5acd', '#a99ff0', '106, 90, 205', '#5546b3'), '--c-tint-1': '#e7e3fb', '--c-tint-2': '#f3f1ff' },
+    vars: { ...accentVars('#013c9f', '#5b8ad6', '1, 60, 159', '#012f7d'), '--c-tint-1': '#dde7f8', '--c-tint-2': '#f0f5ff' },
   },
 ];
 
