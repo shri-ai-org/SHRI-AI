@@ -5,7 +5,25 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="preload" href="/fonts/dm-sans-v17-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- The text font, and the banner photo on the home page's first screen: fetch it with the scripts, not after them.
+         Only where the banner shows (not on a job page, /?role=..., or /dev). Same srcset/sizes as its <img> in Hero.jsx. -->
+    <script>
+      // The text font, fetched with the page. Not in Safari: it fetches same-origin fonts without CORS, so a
+      // (CORS) font preload is a second download there rather than a head start.
+      if (navigator.vendor !== 'Apple Computer, Inc.') {
+        var f = document.createElement('link');
+        f.rel = 'preload'; f.as = 'font'; f.type = 'font/woff2'; f.crossOrigin = 'anonymous'; f.href = '/fonts/dm-sans-v17-latin.woff2';
+        document.head.appendChild(f);
+      }
+      if (!/^\/dev(\/|$)/.test(location.pathname) && !/[?&]role=/.test(location.search)) {
+        var l = document.createElement('link');
+        l.rel = 'preload'; l.as = 'image'; l.href = '/images/home/banner-indostates.webp';
+        l.setAttribute('imagesrcset', '/images/home/banner-indostates-800.webp 800w, /images/home/banner-indostates.webp 1600w');
+        l.setAttribute('imagesizes', '(max-width: 640px) 260px, (max-width: 1100px) 30vw, 22vw');
+        l.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(l);
+      }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="SHRI-AI (Senus Healthcare Research Institute) - Advancing precision health through research, innovation, and global collaboration." />
     <link rel="canonical" href="https://www.shri-ai.org/" />

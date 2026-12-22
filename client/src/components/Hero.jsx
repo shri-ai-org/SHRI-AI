@@ -134,6 +134,7 @@ const STROKE_PATHWAY = {
    uses), and loads only when opened. Chapters: one per narration line, from the take's chapters.json. */
 const DEMO_VIDEO = {
   src: '/videos/stroke-ai-pathway-demo.mp4',
+  webm: '/videos/stroke-ai-pathway-demo.webm',  // VP9 copy, only for a browser without H.264
   poster: '/videos/stroke-ai-pathway-demo-poster.webp',
   title: 'Shri AI Stroke Pathway · AI demo',
   sub: 'How the AI finds a stroke on a brain MRI',
@@ -153,6 +154,28 @@ const DEMO_VIDEO = {
 
 const MODULE_CARDS = [
   {
+    // The DeepISLES MRI demo (shri-ai-org/DeepISLES_MRI, kept in server/),
+    // at /stroke/ on this site. See STROKE_PATHWAY above.
+    id: 'stroke-pathway',
+    title: 'Stroke AI Pathway',
+    tagline: 'MRI Stroke Lesion Analysis with DeepISLES · Research & Development work',
+    emblem: 'pathway',
+    // Sample case 3 from the demo, with the AI's lesion outline as the demo
+    // draws it (orange, teal edge), cut out onto transparency.
+    image: '/images/home/stroke-pathway-mri.webp',
+    imageSize: [347, 460],
+    cutout: true,
+    features: [
+      { Icon: ScanLine, label: 'DWI, ADC & FLAIR MRI' },
+      { Icon: Crosshair, label: 'AI Lesion Outline' },
+      { Icon: Ruler, label: 'Lesion Volume' },
+      { Icon: MapPinned, label: 'Vascular Territory' },
+    ],
+    cta: 'Stroke AI Pathway Demo',
+    ...STROKE_PATHWAY,
+    video: DEMO_VIDEO,
+    vars: { ...accentVars('#013c9f', '#5b8ad6', '1, 60, 159', '#012f7d'), '--c-tint-1': '#dde7f8', '--c-tint-2': '#f0f5ff' },
+  },  {
     id: 'stroke',
     title: 'Stroke AI',
     tagline: 'AI for Faster Detection and Better Outcomes',
@@ -190,29 +213,6 @@ const MODULE_CARDS = [
     href: 'https://oncotrace-ai.org',
     external: true,
     vars: { ...accentVars('#b52a6b', '#e67aa6', '181, 42, 107'), '--c-tint-1': '#fbe1ee', '--c-tint-2': '#f5ecfc' },
-  },
-  {
-    // The DeepISLES MRI demo (shri-ai-org/DeepISLES_MRI, kept in server/),
-    // at /stroke/ on this site. See STROKE_PATHWAY above.
-    id: 'stroke-pathway',
-    title: 'Stroke AI Pathway',
-    tagline: 'MRI Stroke Lesion Analysis with DeepISLES · Research & Development work',
-    emblem: 'pathway',
-    // Sample case 3 from the demo, with the AI's lesion outline as the demo
-    // draws it (orange, teal edge), cut out onto transparency.
-    image: '/images/home/stroke-pathway-mri.webp',
-    imageSize: [347, 460],
-    cutout: true,
-    features: [
-      { Icon: ScanLine, label: 'DWI, ADC & FLAIR MRI' },
-      { Icon: Crosshair, label: 'AI Lesion Outline' },
-      { Icon: Ruler, label: 'Lesion Volume' },
-      { Icon: MapPinned, label: 'Vascular Territory' },
-    ],
-    cta: 'Stroke AI Pathway Demo',
-    ...STROKE_PATHWAY,
-    video: DEMO_VIDEO,
-    vars: { ...accentVars('#013c9f', '#5b8ad6', '1, 60, 159', '#012f7d'), '--c-tint-1': '#dde7f8', '--c-tint-2': '#f0f5ff' },
   },
 ];
 
@@ -300,9 +300,8 @@ const Hero = () => {
           overflow: hidden;
           border-radius: 22px;
           border: 1px solid rgba(20, 20, 40, 0.07);
-          background: linear-gradient(90deg, rgba(221, 234, 251, 0.92) 0%, rgba(233, 242, 253, 0.84) 45%, rgba(242, 238, 252, 0.8) 100%);
-          -webkit-backdrop-filter: blur(14px) saturate(125%);
-          backdrop-filter: blur(14px) saturate(125%);
+          /* Opaque enough to need no backdrop blur: a blur here was re-computed on every frame under the moving hairline. */
+          background: linear-gradient(90deg, rgba(221, 234, 251, 0.96) 0%, rgba(234, 242, 253, 0.93) 45%, rgba(242, 238, 252, 0.92) 100%);
           box-shadow:
             inset 0 0 0 1px rgba(20, 20, 40, 0.03),
             0 1px 2px rgba(20, 20, 40, 0.04),
@@ -313,15 +312,16 @@ const Hero = () => {
           content: '';
           position: absolute;
           left: 0;
-          right: 0;
           bottom: 0;
+          width: 400%;
           height: 2px;
-          background: linear-gradient(90deg, #7B6FCD, #3A82C4, #2aaa72, #D4891E, #b52a6b, #7B6FCD);
-          background-size: 200% 100%;
+          background: linear-gradient(90deg, #7B6FCD, #3A82C4, #2aaa72, #D4891E, #b52a6b, #7B6FCD) 0 0 / 50% 100% repeat-x;
           animation: hhSlide 10s linear infinite;
+          will-change: transform;
           opacity: 0.55;
         }
-        @keyframes hhSlide { to { background-position: 200% 0; } }
+        /* Moved by transform, so the graphics card slides it without repainting the page. */
+        @keyframes hhSlide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
         .hh-banner-inner {
           display: grid;
@@ -709,6 +709,7 @@ const Hero = () => {
           .hh-watch-disc { width: 22px; height: 22px; }
         }
         @container (max-width: 310px) {
+          .hh-card-actions .hh-btn { padding-inline: 0.4rem; letter-spacing: 0; }
           .hh-watch-long { display: none; }
           .hh-watch-short { display: inline; }
         }
@@ -746,12 +747,12 @@ const Hero = () => {
           content: '';
           position: absolute;
           left: 0;
-          right: 0;
           bottom: 0;
+          width: 400%;
           height: 3px;
-          background: linear-gradient(90deg, #7B6FCD, #3A82C4, #2aaa72, #D4891E, #b52a6b, #7B6FCD);
-          background-size: 200% 100%;
+          background: linear-gradient(90deg, #7B6FCD, #3A82C4, #2aaa72, #D4891E, #b52a6b, #7B6FCD) 0 0 / 50% 100% repeat-x;
           animation: hhSlide 10s linear infinite;
+          will-change: transform;
           opacity: 0.8;
         }
         .hh-feature-text {

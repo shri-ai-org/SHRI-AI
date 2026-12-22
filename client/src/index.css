@@ -150,3 +150,6 @@ body {
 .animate-slide-up {
   animation: slideUp 0.6s ease-out;
 }
+
+/* lib/pauseOffscreen.js: an endless decoration that is off screen stands still. */
+.anim-off, .anim-off::before, .anim-off::after { animation-play-state: paused !important; }

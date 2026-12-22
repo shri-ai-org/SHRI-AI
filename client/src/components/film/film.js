@@ -4,7 +4,7 @@
 // files; progress is set with style.setProperty, which CSP allows). Styles: film.css.
 //
 // Use: any <button data-film ...> opens it, with
-//   data-film-src, data-film-poster, data-film-title, data-film-sub, data-film-logo, data-film-length ("0:39"),
+//   data-film-src, data-film-webm (optional VP9 copy), data-film-poster, data-film-title, data-film-sub, data-film-logo, data-film-length ("0:39"),
 //   data-film-chapters ('[{"t":0,"name":"Intro"},...]'), data-film-cta ("label|href"; no href: the button closes the player)
 // or call openFilm({ src, poster, title, sub, logo, length, chapters, cta: { label, href } }, opener) from code.
 
@@ -208,7 +208,8 @@ export function openFilm(opts, opener) {
     li.append(b); return li;
   }));
   d.querySelector('.sf-chaps').hidden = !ui.chapters.length;
-  if (v.getAttribute('src') !== opts.src) { v.src = opts.src; if (opts.poster) v.poster = opts.poster; }
+  const src = pickSource(v, opts);
+  if (v.getAttribute('src') !== src) { v.src = src; if (opts.poster) v.poster = opts.poster; }
   ui.error.hidden = true; ui.stage.dataset.state = 'idle'; ui.stage.style.setProperty('--b', '0');
   ui.opener = opener || document.activeElement;
   document.documentElement.classList.add('sf-lock');
@@ -219,12 +220,20 @@ export function openFilm(opts, opener) {
   d.querySelector('.sf-x').focus({ preventScroll: true });
 }
 
+// The film is H.264 MP4, which every Safari, Chrome, Edge and Firefox plays. A browser built without H.264
+// (some Linux builds) gets the VP9 WebM copy instead, when one is given.
+function pickSource(v, opts) {
+  const mp4 = v.canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"');
+  if (!mp4 && opts.webm && v.canPlayType('video/webm; codecs="vp9, opus"')) return opts.webm;
+  return opts.src;
+}
+
 function fromButton(b) {
   const g = k => b.getAttribute('data-film-' + k) || '';
   let chapters = [];
   try { chapters = JSON.parse(g('chapters') || '[]'); } catch { chapters = []; }
   const [label, href] = g('cta').split('|');
-  return { src: g('src'), poster: g('poster'), title: g('title'), sub: g('sub'), logo: g('logo'), length: g('length'), chapters,
+  return { src: g('src'), webm: g('webm'), poster: g('poster'), title: g('title'), sub: g('sub'), logo: g('logo'), length: g('length'), chapters,
     cta: label ? { label, href: href || '' } : null };
 }
 if (typeof document !== 'undefined') {
