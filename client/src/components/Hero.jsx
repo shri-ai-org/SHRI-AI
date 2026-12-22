@@ -1,8 +1,8 @@
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import { m, MotionConfig } from 'framer-motion';
 import {
   Activity, ArrowRight, Brain, BrainCircuit, ChartColumn, ChevronRight, ClipboardList,
-  Crosshair, Dna, HeartPulse, MapPinned, Radar, Ruler, Scan, ScanLine, Users,
+  Crosshair, Dna, HeartPulse, MapPinned, Play, Radar, Ruler, Scan, ScanLine, Users, X,
 } from 'lucide-react';
 
 /**
@@ -127,6 +127,18 @@ const STROKE_PATHWAY = {
   external: true,
 };
 
+/* The narrated 40-second film of the demo (server/recording-tool, take v7:
+   sample case 3, voice and soft music). It loads only when played. The film
+   has its short captions burned in; the .vtt carries the full voice-over as
+   optional English subtitles. */
+const DEMO_VIDEO = {
+  src: '/videos/stroke-ai-pathway-demo.mp4',
+  poster: '/videos/stroke-ai-pathway-demo-poster.webp',
+  captions: '/videos/stroke-ai-pathway-demo.en.vtt',
+  title: 'Stroke AI Pathway demo',
+  length: '0:40',
+};
+
 const MODULE_CARDS = [
   {
     id: 'stroke',
@@ -172,7 +184,7 @@ const MODULE_CARDS = [
     // at /stroke/ on this site. See STROKE_PATHWAY above.
     id: 'stroke-pathway',
     title: 'Stroke AI Pathway',
-    tagline: 'MRI Stroke Lesion Analysis with DeepISLES · Research Use Only',
+    tagline: 'MRI Stroke Lesion Analysis with DeepISLES · Research & Development work',
     emblem: 'pathway',
     // Sample case 3 from the demo, with the AI's lesion outline as the demo
     // draws it (orange, teal edge), cut out onto transparency.
@@ -187,6 +199,7 @@ const MODULE_CARDS = [
     ],
     cta: 'Stroke AI Pathway Demo',
     ...STROKE_PATHWAY,
+    video: DEMO_VIDEO,
     vars: { ...accentVars('#013c9f', '#5b8ad6', '1, 60, 159', '#012f7d'), '--c-tint-1': '#dde7f8', '--c-tint-2': '#f0f5ff' },
   },
 ];
@@ -223,6 +236,19 @@ const rise = (i = 0) => ({
 });
 
 const Hero = () => {
+  const videoDialog = useRef(null);
+  const videoEl = useRef(null);
+  const videoTitleId = useId();
+  const openVideo = () => {
+    videoDialog.current?.showModal();
+    const v = videoEl.current;
+    if (v) {
+      v.currentTime = 0;
+      v.play().catch(() => {});
+    }
+  };
+  const closeVideo = () => videoDialog.current?.close();
+
   return (
     <MotionConfig reducedMotion="user">
       <style>{`
@@ -623,6 +649,124 @@ const Hero = () => {
 
         .hh-btn:focus-visible { outline: 2px solid #3A82C4; outline-offset: 3px; }
 
+        /* Play button over the Stroke AI Pathway picture. It sits above the
+           card-wide link (z-index 1), so the picture plays the film and the
+           rest of the card still opens the demo. */
+        .hh-play {
+          position: absolute;
+          inset: 0;
+          z-index: 2;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 0.45rem;
+          padding: 0 0 0.6rem;
+          border: 0;
+          background: none;
+          cursor: pointer;
+          font-family: var(--font-sans);
+          -webkit-tap-highlight-color: transparent;
+        }
+        .hh-play-disc {
+          width: 54px;
+          height: 54px;
+          border-radius: 50%;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          background: var(--c-btn);
+          color: #fff;
+          box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.55), 0 12px 26px -10px rgba(var(--c-accent-rgb), 0.85);
+          transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .hh-play-disc svg { margin-left: 3px; }
+        .hh-play-label {
+          padding: 0.2rem 0.7rem;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.9);
+          color: var(--c-btn);
+          font-size: var(--fs-xs);
+          font-weight: var(--fw-medium);
+          line-height: 1.4;
+          white-space: nowrap;
+        }
+        .hh-play:hover .hh-play-disc,
+        .hh-play:focus-visible .hh-play-disc {
+          transform: scale(1.08);
+          box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.7), 0 16px 30px -10px rgba(var(--c-accent-rgb), 0.95);
+        }
+        .hh-play:focus-visible { outline: none; }
+        .hh-play:focus-visible .hh-play-disc { outline: 2px solid #3A82C4; outline-offset: 10px; }
+
+        /* The film's player: a dark sheet over a dimmed page. */
+        .hh-video {
+          /* The site's reset zeroes every margin; auto margins put the
+             modal dialog back in the middle of the screen. */
+          margin: auto;
+          inset: 0;
+          width: min(94vw, 1120px);
+          max-width: none;
+          max-height: none;
+          padding: 0;
+          border: 0;
+          border-radius: 14px;
+          overflow: hidden;
+          background: #0b1424;
+          color: #fff;
+          box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.7);
+        }
+        .hh-video::backdrop { background: rgba(6, 14, 32, 0.74); }
+        .hh-video-bar {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+          padding: 0.8rem 0.8rem 0.8rem 1.25rem;
+        }
+        .hh-video-bar > div { flex: 1; min-width: 0; }
+        .hh-video-title {
+          margin: 0;
+          font-size: var(--fs-sm);
+          font-weight: var(--fw-medium);
+          line-height: 1.3;
+          color: #fff;
+        }
+        .hh-video-note {
+          margin: 0.15rem 0 0;
+          font-size: var(--fs-xs);
+          font-weight: var(--fw-light);
+          line-height: 1.35;
+          color: rgba(255, 255, 255, 0.72);
+        }
+        .hh-video-close {
+          flex: none;
+          width: 44px;
+          height: 44px;
+          border: 0;
+          border-radius: 50%;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          background: rgba(255, 255, 255, 0.1);
+          color: #fff;
+          cursor: pointer;
+          transition: background 0.2s ease;
+        }
+        .hh-video-close:hover { background: rgba(255, 255, 255, 0.2); }
+        .hh-video-close:focus-visible { outline: 2px solid #8fb6f0; outline-offset: 2px; }
+        .hh-video-film {
+          display: block;
+          width: 100%;
+          height: auto;
+          aspect-ratio: 16 / 9;
+          max-height: calc(100dvh - 7rem);
+          background: #000;
+        }
+        @media (max-width: 640px) {
+          .hh-video { width: 100vw; border-radius: 0; }
+          .hh-play-disc { width: 46px; height: 46px; }
+        }
+
         /* ── Featured: SHRI Health ──
            Its own surface (deep hospital green, white type), not a variant of
            .hh-card, so the phone rule that unboxes the cards leaves it be.
@@ -853,7 +997,8 @@ const Hero = () => {
         @media (prefers-reduced-motion: reduce) {
           .hh-banner::after, .hh-feature::after, .hh-title-em { animation: none; }
           .hh-banner-media img { transition: none; }
-          .hh-corner, .hh-btn, .hh-btn svg, .hh-feat-icon { transition: none; }
+          .hh-corner, .hh-btn, .hh-btn svg, .hh-feat-icon, .hh-play-disc { transition: none; }
+          .hh-play:hover .hh-play-disc, .hh-play:focus-visible .hh-play-disc { transform: none; }
           .hh-features li:hover .hh-feat-icon { transform: none; }
           .hh-card:hover .hh-corner, .hh-card:focus-within .hh-corner,
           .hh-card:hover .hh-btn svg, .hh-card:focus-within .hh-btn svg,
@@ -980,7 +1125,7 @@ const Hero = () => {
                         </li>
                       ))}
                     </ul>
-                    <div className="hh-card-img" aria-hidden="true">
+                    <div className="hh-card-img" aria-hidden={card.video ? undefined : 'true'}>
                       <img
                         className={card.cutout ? 'is-cutout' : undefined}
                         src={card.image}
@@ -990,6 +1135,19 @@ const Hero = () => {
                         width={card.imageSize[0]}
                         height={card.imageSize[1]}
                       />
+                      {card.video && (
+                        <button
+                          type="button"
+                          className="hh-play"
+                          onClick={openVideo}
+                          aria-label={`Watch the ${card.video.title} video, ${card.video.length} with sound`}
+                        >
+                          <span className="hh-play-disc" aria-hidden="true">
+                            <Play size={22} fill="currentColor" strokeWidth={0} />
+                          </span>
+                          <span className="hh-play-label" aria-hidden="true">Watch demo</span>
+                        </button>
+                      )}
                     </div>
                   </div>
                   <a
@@ -1004,6 +1162,41 @@ const Hero = () => {
               );
             })}
           </section>
+
+          {/* One player for the demo film, opened by the Stroke AI Pathway
+              card. Esc, the close button or a click outside closes it. */}
+          <dialog
+            ref={videoDialog}
+            className="hh-video"
+            aria-labelledby={videoTitleId}
+            onClose={() => videoEl.current?.pause()}
+            onClick={(e) => { if (e.target === e.currentTarget) closeVideo(); }}
+          >
+            <div className="hh-video-inner">
+              <div className="hh-video-bar">
+                <div>
+                  <h2 id={videoTitleId} className="hh-video-title">{DEMO_VIDEO.title}</h2>
+                  <p className="hh-video-note">AI Research &amp; Development work, not for clinical use.</p>
+                </div>
+                <button type="button" className="hh-video-close" onClick={closeVideo} aria-label="Close the video">
+                  <X size={20} strokeWidth={1.8} aria-hidden="true" />
+                </button>
+              </div>
+              <video
+                ref={videoEl}
+                className="hh-video-film"
+                src={DEMO_VIDEO.src}
+                poster={DEMO_VIDEO.poster}
+                width={1920}
+                height={1080}
+                controls
+                playsInline
+                preload="none"
+              >
+                <track kind="captions" src={DEMO_VIDEO.captions} srcLang="en" label="English" />
+              </video>
+            </div>
+          </dialog>
 
         </div>
       </div>
