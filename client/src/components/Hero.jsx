@@ -4,6 +4,7 @@ import {
   Activity, ArrowRight, Brain, BrainCircuit, ChartColumn, ChevronRight, ClipboardList,
   Crosshair, Dna, HeartPulse, MapPinned, Play, Radar, Ruler, Scan, ScanLine, Users, X,
 } from 'lucide-react';
+import demoCaptions from '../assets/stroke-ai-pathway-demo.en.vtt?raw';
 
 /**
  * Home page hero.
@@ -130,11 +131,12 @@ const STROKE_PATHWAY = {
 /* The narrated 40-second film of the demo (server/recording-tool, take v7:
    sample case 3, voice and soft music). It loads only when played. The film
    has its short captions burned in; the .vtt carries the full voice-over as
-   optional English subtitles. */
+   optional English subtitles. It is built into the page as a text/vtt data
+   URL, since a track served with any other type is refused by Firefox. */
 const DEMO_VIDEO = {
   src: '/videos/stroke-ai-pathway-demo.mp4',
   poster: '/videos/stroke-ai-pathway-demo-poster.webp',
-  captions: '/videos/stroke-ai-pathway-demo.en.vtt',
+  captions: `data:text/vtt;charset=utf-8,${encodeURIComponent(demoCaptions)}`,
   title: 'Stroke AI Pathway demo',
   length: '0:40',
 };
