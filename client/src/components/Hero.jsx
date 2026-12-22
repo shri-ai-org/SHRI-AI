@@ -1,10 +1,11 @@
-import { useId, useRef } from 'react';
+import { useId } from 'react';
 import { m, MotionConfig } from 'framer-motion';
 import {
   Activity, ArrowRight, Brain, BrainCircuit, ChartColumn, ChevronRight, ClipboardList,
-  Crosshair, Dna, HeartPulse, MapPinned, Play, Radar, Ruler, Scan, ScanLine, Users, X,
+  Crosshair, Dna, HeartPulse, MapPinned, Play, Radar, Ruler, Scan, ScanLine, Users,
 } from 'lucide-react';
-import demoCaptions from '../assets/stroke-ai-pathway-demo.en.vtt?raw';
+import { openFilm } from './film/film.js';
+import './film/film.css';
 
 /**
  * Home page hero.
@@ -128,17 +129,26 @@ const STROKE_PATHWAY = {
   external: true,
 };
 
-/* The narrated 40-second film of the demo (server/recording-tool, take v7:
-   sample case 3, voice and soft music). It loads only when played. The film
-   has its short captions burned in; the .vtt carries the full voice-over as
-   optional English subtitles. It is built into the page as a text/vtt data
-   URL, since a track served with any other type is refused by Firefox. */
+/* The narrated 40-second film of the demo (server/recording-tool, take v8: sample case 3, voice, soft music and live
+   captions burned in, in time with the voice). It plays in the shared film player (./film, the same file the demo page
+   uses), and loads only when opened. Chapters: one per narration line, from the take's chapters.json. */
 const DEMO_VIDEO = {
   src: '/videos/stroke-ai-pathway-demo.mp4',
   poster: '/videos/stroke-ai-pathway-demo-poster.webp',
-  captions: `data:text/vtt;charset=utf-8,${encodeURIComponent(demoCaptions)}`,
-  title: 'Stroke AI Pathway demo',
-  length: '0:40',
+  title: 'Shri AI Stroke Pathway · AI demo',
+  sub: 'How the AI finds a stroke on a brain MRI',
+  logo: '/images/brand/shri-ai-logo.webp',
+  length: '0:39',
+  chapters: [
+    { t: 0, name: 'Intro' },
+    { t: 8.96, name: 'One click' },
+    { t: 12.24, name: 'AI reads the scan' },
+    { t: 15.44, name: 'AI finds the stroke' },
+    { t: 21.27, name: 'AI outline vs expert' },
+    { t: 27.17, name: 'AI report' },
+    { t: 32.53, name: 'Research & Development' },
+  ],
+  cta: { label: 'Try the AI demo', href: STROKE_PATHWAY.href },
 };
 
 const MODULE_CARDS = [
@@ -238,18 +248,6 @@ const rise = (i = 0) => ({
 });
 
 const Hero = () => {
-  const videoDialog = useRef(null);
-  const videoEl = useRef(null);
-  const videoTitleId = useId();
-  const openVideo = () => {
-    videoDialog.current?.showModal();
-    const v = videoEl.current;
-    if (v) {
-      v.currentTime = 0;
-      v.play().catch(() => {});
-    }
-  };
-  const closeVideo = () => videoDialog.current?.close();
 
   return (
     <MotionConfig reducedMotion="user">
@@ -651,122 +649,68 @@ const Hero = () => {
 
         .hh-btn:focus-visible { outline: 2px solid #3A82C4; outline-offset: 3px; }
 
-        /* Play button over the Stroke AI Pathway picture. It sits above the
-           card-wide link (z-index 1), so the picture plays the film and the
-           rest of the card still opens the demo. */
-        .hh-play {
-          position: absolute;
-          inset: 0;
-          z-index: 2;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: flex-end;
-          gap: 0.45rem;
-          padding: 0 0 0.6rem;
-          border: 0;
-          background: none;
-          cursor: pointer;
-          font-family: var(--font-sans);
-          -webkit-tap-highlight-color: transparent;
+        /* Stroke AI Pathway: the demo link and the film side by side, 60 / 40. The film button sits above the card-wide
+           link (z-index 1), so it opens the film and the rest of the card still opens the demo. In a narrow card (a
+           1101-1279px laptop, a small phone) both drop the arrow and a size, so they always share one row. */
+        .hh-card { container-type: inline-size; }
+        .hh-card-actions {
+          margin-top: auto;
+          align-self: stretch;
+          display: grid;
+          grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+          gap: 0.6rem;
         }
-        .hh-play-disc {
-          width: 54px;
-          height: 54px;
-          border-radius: 50%;
+        .hh-card-actions .hh-btn { margin-top: 0; min-width: 0; padding-inline: 0.9rem; white-space: nowrap; }
+        .hh-watch {
+          position: relative;
+          z-index: 2;
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          background: var(--c-btn);
-          color: #fff;
-          box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.55), 0 12px 26px -10px rgba(var(--c-accent-rgb), 0.85);
-          transition: transform 0.25s ease, box-shadow 0.25s ease;
-        }
-        .hh-play-disc svg { margin-left: 3px; }
-        .hh-play-label {
-          padding: 0.2rem 0.7rem;
-          border-radius: 999px;
-          background: rgba(255, 255, 255, 0.9);
+          gap: 0.5rem;
+          min-width: 0;
+          min-height: 46px;
+          padding: 0 0.75rem;
+          border: 1px solid rgba(var(--c-accent-rgb), 0.32);
+          border-radius: 8px;
+          background: rgba(255, 255, 255, 0.88);
           color: var(--c-btn);
-          font-size: var(--fs-xs);
-          font-weight: var(--fw-medium);
-          line-height: 1.4;
-          white-space: nowrap;
-        }
-        .hh-play:hover .hh-play-disc,
-        .hh-play:focus-visible .hh-play-disc {
-          transform: scale(1.08);
-          box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.7), 0 16px 30px -10px rgba(var(--c-accent-rgb), 0.95);
-        }
-        .hh-play:focus-visible { outline: none; }
-        .hh-play:focus-visible .hh-play-disc { outline: 2px solid #3A82C4; outline-offset: 10px; }
-
-        /* The film's player: a dark sheet over a dimmed page. */
-        .hh-video {
-          /* The site's reset zeroes every margin; auto margins put the
-             modal dialog back in the middle of the screen. */
-          margin: auto;
-          inset: 0;
-          width: min(94vw, 1120px);
-          max-width: none;
-          max-height: none;
-          padding: 0;
-          border: 0;
-          border-radius: 14px;
-          overflow: hidden;
-          background: #0b1424;
-          color: #fff;
-          box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.7);
-        }
-        .hh-video::backdrop { background: rgba(6, 14, 32, 0.74); }
-        .hh-video-bar {
-          display: flex;
-          align-items: center;
-          gap: 1rem;
-          padding: 0.8rem 0.8rem 0.8rem 1.25rem;
-        }
-        .hh-video-bar > div { flex: 1; min-width: 0; }
-        .hh-video-title {
-          margin: 0;
+          font-family: var(--font-sans);
           font-size: var(--fs-sm);
           font-weight: var(--fw-medium);
-          line-height: 1.3;
-          color: #fff;
+          white-space: nowrap;
+          cursor: pointer;
+          transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
         }
-        .hh-video-note {
-          margin: 0.15rem 0 0;
-          font-size: var(--fs-xs);
-          font-weight: var(--fw-light);
-          line-height: 1.35;
-          color: rgba(255, 255, 255, 0.72);
-        }
-        .hh-video-close {
+        .hh-watch-disc {
           flex: none;
-          width: 44px;
-          height: 44px;
-          border: 0;
+          width: 26px;
+          height: 26px;
           border-radius: 50%;
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          background: rgba(255, 255, 255, 0.1);
+          background: linear-gradient(135deg, #cf0768, #6a1fa0 55%, #421ea3);
           color: #fff;
-          cursor: pointer;
-          transition: background 0.2s ease;
+          box-shadow: 0 6px 14px -6px rgba(160, 11, 147, 0.7);
+          transition: transform 0.25s ease;
         }
-        .hh-video-close:hover { background: rgba(255, 255, 255, 0.2); }
-        .hh-video-close:focus-visible { outline: 2px solid #8fb6f0; outline-offset: 2px; }
-        .hh-video-film {
-          display: block;
-          width: 100%;
-          height: auto;
-          aspect-ratio: 16 / 9;
-          max-height: calc(100dvh - 7rem);
-          background: #000;
+        .hh-watch-disc svg { margin-left: 2px; }
+        .hh-watch-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+        .hh-watch:hover { background: #fff; border-color: var(--c-accent); box-shadow: 0 12px 24px -14px rgba(var(--c-accent-rgb), 0.8); }
+        .hh-watch:hover .hh-watch-disc { transform: scale(1.1); }
+        .hh-watch:focus-visible { outline: 2px solid #3A82C4; outline-offset: 3px; }
+        .hh-watch-short { display: none; }
+        @container (max-width: 400px) {
+          .hh-card-actions { gap: 0.45rem; }
+          .hh-card-actions .hh-btn svg { display: none; }
+          .hh-card-actions .hh-btn, .hh-watch { font-size: 0.8125rem; padding-inline: 0.55rem; }
+          .hh-watch { gap: 0.4rem; }
+          .hh-watch-disc { width: 22px; height: 22px; }
         }
-        @media (max-width: 640px) {
-          .hh-video { width: 100vw; border-radius: 0; }
-          .hh-play-disc { width: 46px; height: 46px; }
+        @container (max-width: 310px) {
+          .hh-watch-long { display: none; }
+          .hh-watch-short { display: inline; }
         }
 
         /* ── Featured: SHRI Health ──
@@ -999,8 +943,8 @@ const Hero = () => {
         @media (prefers-reduced-motion: reduce) {
           .hh-banner::after, .hh-feature::after, .hh-title-em { animation: none; }
           .hh-banner-media img { transition: none; }
-          .hh-corner, .hh-btn, .hh-btn svg, .hh-feat-icon, .hh-play-disc { transition: none; }
-          .hh-play:hover .hh-play-disc, .hh-play:focus-visible .hh-play-disc { transform: none; }
+          .hh-corner, .hh-btn, .hh-btn svg, .hh-feat-icon, .hh-watch, .hh-watch-disc { transition: none; }
+          .hh-watch:hover .hh-watch-disc { transform: none; }
           .hh-features li:hover .hh-feat-icon { transform: none; }
           .hh-card:hover .hh-corner, .hh-card:focus-within .hh-corner,
           .hh-card:hover .hh-btn svg, .hh-card:focus-within .hh-btn svg,
@@ -1127,7 +1071,7 @@ const Hero = () => {
                         </li>
                       ))}
                     </ul>
-                    <div className="hh-card-img" aria-hidden={card.video ? undefined : 'true'}>
+                    <div className="hh-card-img" aria-hidden="true">
                       <img
                         className={card.cutout ? 'is-cutout' : undefined}
                         src={card.image}
@@ -1137,68 +1081,46 @@ const Hero = () => {
                         width={card.imageSize[0]}
                         height={card.imageSize[1]}
                       />
-                      {card.video && (
-                        <button
-                          type="button"
-                          className="hh-play"
-                          onClick={openVideo}
-                          aria-label={`Watch the ${card.video.title} video, ${card.video.length} with sound`}
-                        >
-                          <span className="hh-play-disc" aria-hidden="true">
-                            <Play size={22} fill="currentColor" strokeWidth={0} />
-                          </span>
-                          <span className="hh-play-label" aria-hidden="true">Watch demo</span>
-                        </button>
-                      )}
                     </div>
                   </div>
-                  <a
-                    className="hh-btn"
-                    aria-label={card.cta + (card.external ? ' (opens in new tab)' : '')}
-                    {...linkProps}
-                  >
-                    {card.cta}
-                    <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
-                  </a>
+                  {card.video ? (
+                    <div className="hh-card-actions">
+                      <a
+                        className="hh-btn"
+                        aria-label={card.cta + (card.external ? ' (opens in new tab)' : '')}
+                        {...linkProps}
+                      >
+                        {card.cta}
+                        <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
+                      </a>
+                      <button
+                        type="button"
+                        className="hh-watch"
+                        aria-haspopup="dialog"
+                        aria-label={`Watch video: ${card.title} demo, ${card.video.length} with sound`}
+                        onClick={(e) => openFilm(card.video, e.currentTarget)}
+                      >
+                        <span className="hh-watch-disc" aria-hidden="true">
+                          <Play size={13} fill="currentColor" strokeWidth={0} />
+                        </span>
+                        <span className="hh-watch-label"><span className="hh-watch-long">Watch video</span><span className="hh-watch-short" aria-hidden="true">Video</span></span>
+                      </button>
+                    </div>
+                  ) : (
+                    <a
+                      className="hh-btn"
+                      aria-label={card.cta + (card.external ? ' (opens in new tab)' : '')}
+                      {...linkProps}
+                    >
+                      {card.cta}
+                      <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
+                    </a>
+                  )}
                 </m.article>
               );
             })}
           </section>
 
-          {/* One player for the demo film, opened by the Stroke AI Pathway
-              card. Esc, the close button or a click outside closes it. */}
-          <dialog
-            ref={videoDialog}
-            className="hh-video"
-            aria-labelledby={videoTitleId}
-            onClose={() => videoEl.current?.pause()}
-            onClick={(e) => { if (e.target === e.currentTarget) closeVideo(); }}
-          >
-            <div className="hh-video-inner">
-              <div className="hh-video-bar">
-                <div>
-                  <h2 id={videoTitleId} className="hh-video-title">{DEMO_VIDEO.title}</h2>
-                  <p className="hh-video-note">AI Research &amp; Development work, not for clinical use.</p>
-                </div>
-                <button type="button" className="hh-video-close" onClick={closeVideo} aria-label="Close the video">
-                  <X size={20} strokeWidth={1.8} aria-hidden="true" />
-                </button>
-              </div>
-              <video
-                ref={videoEl}
-                className="hh-video-film"
-                src={DEMO_VIDEO.src}
-                poster={DEMO_VIDEO.poster}
-                width={1920}
-                height={1080}
-                controls
-                playsInline
-                preload="none"
-              >
-                <track kind="captions" src={DEMO_VIDEO.captions} srcLang="en" label="English" />
-              </video>
-            </div>
-          </dialog>
 
         </div>
       </div>

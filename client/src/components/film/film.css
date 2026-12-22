@@ -1,0 +1,138 @@
+/* Shri AI film player (film.js): a dark navy sheet with the logo's pink-to-blue swoosh, the film on black, its own controls,
+   chapters under it. Kept identical in the demo (app/static/film.css) and on shri-ai.org (client/src/components/film/film.css).
+   Every rule is scoped to .sf, and resets what either page's global dialog, button and svg rules would change. */
+.sf{
+  --sf-swoosh:linear-gradient(90deg,#cf0768,#a00b93 32%,#421ea3 64%,#0d5db6);
+  --sf-blue:linear-gradient(135deg,#1d63d6,#013c9f);
+  --sf-line:rgba(255,255,255,.12);--sf-soft:rgba(255,255,255,.68);
+  position:fixed;inset:0;margin:auto;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#fff;
+  width:min(70rem,calc(100vw - 2rem),max(26rem,calc((100vh - 17rem) * 1.7778)));
+  width:min(70rem,calc(100vw - 2rem),max(26rem,calc((100dvh - 17rem) * 1.7778)));
+  max-width:none;height:fit-content;max-height:calc(100dvh - 1rem);overflow:visible;font-family:inherit;line-height:1.4;
+  -webkit-tap-highlight-color:transparent}
+.sf::backdrop{background:rgba(4,10,26,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.sf [hidden]{display:none!important}
+.sf svg{display:block;fill:currentColor;stroke:none}
+.sf svg .sf-s{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sf button{font:inherit;color:inherit;margin:0;border:0;background:none;cursor:pointer;-webkit-appearance:none;appearance:none}
+.sf :focus-visible{outline:2px solid #8fb6f0;outline-offset:2px}
+html.sf-lock{overflow:hidden}
+
+.sf-sheet{position:relative;overflow:hidden;border-radius:18px;
+  background:radial-gradient(60rem 26rem at 0% 0%,rgba(1,60,159,.42),transparent 60%),radial-gradient(40rem 22rem at 100% 100%,rgba(160,11,147,.2),transparent 62%),#0a1226;
+  box-shadow:0 0 0 1px rgba(255,255,255,.08),0 50px 120px -30px rgba(0,0,0,.75)}
+.sf-sheet::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--sf-swoosh);z-index:2}
+.sf[open] .sf-sheet{animation:sf-in .34s cubic-bezier(.2,.8,.2,1)}
+@keyframes sf-in{from{opacity:0;transform:translateY(16px) scale(.985)}}
+
+/* header: logo, title, length chip, close */
+.sf-head{display:flex;align-items:center;gap:.85rem;padding:1rem .85rem .85rem 1rem}
+.sf-logo{flex:none;width:2.6rem;height:2.6rem;padding:.3rem;object-fit:contain;border-radius:10px;background:#fff;box-shadow:0 8px 20px -10px rgba(0,0,0,.6)}
+.sf-titles{flex:1;min-width:0}
+.sf-title{margin:0;font-size:1.02rem;font-weight:500;letter-spacing:-.01em;line-height:1.25;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sf-sub{margin:.12rem 0 0;font-size:.82rem;color:var(--sf-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sf-chip{flex:none;display:inline-flex;align-items:center;gap:.4rem;padding:.38rem .75rem;border-radius:99px;border:1px solid var(--sf-line);background:rgba(255,255,255,.06);font-size:.78rem;font-weight:500;color:rgba(255,255,255,.85);white-space:nowrap}
+.sf-chip svg{width:1rem;height:1rem}
+.sf-x{flex:none;display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:50%;background:rgba(255,255,255,.08)!important;transition:background .2s,transform .2s}
+.sf-x svg{width:1.25rem;height:1.25rem}
+
+/* the stage: the film and everything drawn over it */
+.sf-media{margin:0 .75rem;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.sf-stage{position:relative;isolation:isolate;aspect-ratio:16/9;overflow:hidden;background:#000}
+.sf-video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;background:#000}
+
+.sf-big{position:absolute;left:50%;top:50%;z-index:2;display:grid;place-items:center;width:5.4rem;height:5.4rem;border-radius:50%;transform:translate(-50%,-50%);
+  border:3px solid transparent!important;background:linear-gradient(rgba(10,18,38,.72),rgba(10,18,38,.72)) padding-box,var(--sf-swoosh) border-box!important;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 0 0 8px rgba(255,255,255,.07),0 20px 44px -12px rgba(0,0,0,.75);transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.sf-big svg{width:2.3rem;height:2.3rem;margin-left:.25rem}
+.sf-stage:not([data-state=idle]):not([data-state=paused]) .sf-big{opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.85)}
+.sf-spin{position:absolute;left:50%;top:50%;z-index:2;width:3.2rem;height:3.2rem;margin:-1.6rem 0 0 -1.6rem;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;animation:sf-turn .8s linear infinite;opacity:0;pointer-events:none;transition:opacity .2s}
+.sf-stage[data-state=waiting] .sf-spin{opacity:1}
+@keyframes sf-turn{to{transform:rotate(360deg)}}
+.sf-error{position:absolute;inset:0;z-index:3;display:grid;place-items:center;margin:0;padding:1.5rem;text-align:center;background:rgba(6,12,28,.85);color:#fff;font-size:.95rem}
+
+.sf-end{position:absolute;inset:0;z-index:3;display:grid;place-content:center;justify-items:center;gap:1rem;padding:1rem;text-align:center;background:rgba(6,12,28,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.sf-stage[data-state=ended] .sf-end{opacity:1;visibility:visible}
+.sf-end-t{margin:0;font-size:clamp(1.05rem,2.4vw,1.5rem);font-weight:500;letter-spacing:-.01em}
+.sf-end-b{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}
+.sf-pill{display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;padding:0 1.25rem;border-radius:99px!important;font-size:.95rem;font-weight:500;text-decoration:none;color:#fff!important;cursor:pointer;transition:transform .2s,filter .2s,background .2s}
+.sf-pill svg{width:1.15rem;height:1.15rem}
+.sf-replay{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.24)!important}
+.sf-cta{background:var(--sf-blue);box-shadow:0 12px 26px -12px rgba(29,99,214,.9)}
+
+/* the control bar: under the picture, so it never covers the film's captions */
+.sf-bar{position:relative;padding:.45rem .8rem .35rem;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border-top:1px solid rgba(255,255,255,.06)}
+.sf-x2{display:none!important}
+.sf-scrub{position:relative;display:flex;align-items:center;height:1.2rem;cursor:pointer;touch-action:none;outline-offset:4px}
+.sf-track{position:relative;flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;transition:height .15s}
+.sf-scrub:hover .sf-track,.sf-scrub:focus-visible .sf-track,.sf-dragging .sf-track{height:6px}
+.sf-buf,.sf-prog{position:absolute;inset:0;transform-origin:left;border-radius:inherit}
+.sf-buf{background:rgba(255,255,255,.3);transform:scaleX(var(--b,0))}
+.sf-prog{background:var(--sf-swoosh);transform:scaleX(var(--p,0))}
+.sf-ticks i{position:absolute;top:0;bottom:0;left:calc(var(--x,0) * 100%);width:3px;margin-left:-1.5px;background:rgba(6,12,28,.9)}
+.sf-knob{position:absolute;top:50%;left:calc(var(--p,0) * 100%);width:.9rem;height:.9rem;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(207,7,104,.35),0 2px 6px rgba(0,0,0,.5);transform:translate(-50%,-50%) scale(0);transition:transform .15s;pointer-events:none}
+.sf-scrub:hover .sf-knob,.sf-scrub:focus-visible .sf-knob,.sf-dragging .sf-knob{transform:translate(-50%,-50%) scale(1)}
+.sf-tip{position:absolute;bottom:1.7rem;left:clamp(2.6rem,calc(var(--x,0) * 100%),calc(100% - 2.6rem));display:grid;justify-items:center;padding:.32rem .6rem;border-radius:8px;background:rgba(8,14,32,.94);box-shadow:0 0 0 1px var(--sf-line);font-size:.76rem;white-space:nowrap;transform:translate(-50%,4px);opacity:0;pointer-events:none;transition:opacity .12s,transform .12s}
+.sf-tip.on{opacity:1;transform:translate(-50%,0)}
+.sf-tip b{font-weight:500;font-variant-numeric:tabular-nums}.sf-tip span{color:var(--sf-soft)}.sf-tip span:empty{display:none}
+.sf-row{display:flex;align-items:center;gap:.25rem;margin-top:.3rem}
+.sf-btn{flex:none;display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:50%;transition:background .2s,transform .15s}
+.sf-btn svg{width:1.35rem;height:1.35rem}
+.sf-time{flex:none;margin:0 .45rem 0 .2rem;font-size:.86rem;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sf-of,.sf-dur{color:rgba(255,255,255,.6)}
+.sf-now{flex:1;min-width:0;padding-left:.75rem;border-left:1px solid rgba(255,255,255,.2);font-size:.84rem;color:var(--sf-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sf-now:empty{border-left:0}
+.sf-vol{flex:none;display:flex;align-items:center}
+.sf-volr{width:0;margin:0;opacity:0;-webkit-appearance:none;appearance:none;height:4px;border-radius:99px;cursor:pointer;
+  background:linear-gradient(90deg,#fff calc(var(--v,1) * 100%),rgba(255,255,255,.25) 0);transition:width .2s,opacity .2s,margin .2s}
+.sf-volr::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:12px;height:12px;border-radius:50%;background:#fff;border:0}
+.sf-volr::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:0}
+.sf-vol:hover .sf-volr,.sf-vol:focus-within .sf-volr{width:5rem;opacity:1;margin:0 .6rem 0 .2rem}
+
+/* chapters */
+.sf-chaps{padding:.8rem .75rem .9rem}
+.sf-chaps ol{list-style:none;margin:0;padding:0 0 .15rem;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(8rem,1fr);gap:.5rem;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+.sf-chap{width:100%;height:100%;display:grid;align-content:start;gap:.1rem;padding:.55rem .75rem!important;text-align:left;border-radius:10px!important;border:1px solid rgba(255,255,255,.1)!important;background:rgba(255,255,255,.05)!important;color:rgba(255,255,255,.82)!important;scroll-snap-align:start;transition:background .2s,border-color .2s,color .2s}
+.sf-chap-t{font-size:.72rem;font-weight:500;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.55)}
+.sf-chap-n{font-size:.85rem;font-weight:500;line-height:1.25;overflow-wrap:anywhere}
+.sf-chap.on{border-color:rgba(255,255,255,.32)!important;background:linear-gradient(135deg,rgba(29,99,214,.42),rgba(160,11,147,.32))!important;color:#fff!important}
+.sf-chap.on .sf-chap-t{color:rgba(255,255,255,.8)}
+
+@media (hover:hover){
+  .sf-x:hover{background:rgba(255,255,255,.16)!important;transform:rotate(90deg)}
+  .sf-btn:hover{background:rgba(255,255,255,.14)}
+  .sf-big:hover{transform:translate(-50%,-50%) scale(1.06)}
+  .sf-pill:hover{transform:translateY(-1px);filter:brightness(1.1)}
+  .sf-chap:hover{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.22)!important}
+}
+.sf-btn:active{transform:scale(.92)}
+
+/* full screen */
+.sf-media:fullscreen{display:flex;flex-direction:column;margin:0;border-radius:0;width:100vw;height:100vh;background:#000;box-shadow:none}
+.sf-media:fullscreen .sf-stage{flex:1;aspect-ratio:auto}
+.sf-media:-webkit-full-screen{display:flex;flex-direction:column;margin:0;border-radius:0;width:100vw;height:100vh;background:#000;box-shadow:none}
+.sf-media:-webkit-full-screen .sf-stage{flex:1;aspect-ratio:auto}
+
+/* touch screens: bigger targets, no volume slider (phones set the volume with their buttons) */
+@media (pointer:coarse){.sf-btn{width:2.75rem;height:2.75rem}.sf-volr{display:none}.sf-scrub{height:1.6rem}.sf-knob{transform:translate(-50%,-50%) scale(1)}}
+/* a phone held upright: the whole width */
+@media (max-width:640px){
+  .sf{width:calc(100vw - 1rem)}
+  .sf-sheet{border-radius:14px}
+  .sf-head{padding:.85rem .6rem .7rem .75rem;gap:.65rem}.sf-logo{width:2.3rem;height:2.3rem}
+  .sf-media{margin:0 .5rem;border-radius:10px}
+  .sf-big{width:4.4rem;height:4.4rem}.sf-big svg{width:1.9rem;height:1.9rem}
+  .sf-bar{padding:.4rem .5rem .3rem}
+  .sf-chaps{padding:.7rem .5rem .75rem}.sf-chaps ol{grid-auto-columns:minmax(7.4rem,42%)}
+}
+@media (max-width:520px){.sf-chip{display:none}.sf-now{display:none}.sf-time{flex:1}}
+/* a phone held sideways (or any short window): the film as large as the height allows, no chapters */
+@media (max-height:520px) and (orientation:landscape){
+  .sf{width:min(calc(100vw - 1rem),calc((100vh - 5.4rem) * 1.7778));width:min(calc(100vw - 1rem),calc((100dvh - 5.4rem) * 1.7778))}
+  .sf-head,.sf-chaps{display:none}.sf-x2{display:grid!important}
+  .sf-media{margin:.4rem}.sf-bar{padding:.25rem .5rem .2rem}.sf-row{margin-top:.1rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .sf *,.sf[open] .sf-sheet{animation:none!important;transition:none!important}
+  .sf-spin{border-top-color:rgba(255,255,255,.2)}
+}
