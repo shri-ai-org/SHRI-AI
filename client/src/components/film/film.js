@@ -89,7 +89,8 @@ function wire() {
   for (const ev of ['play', 'pause', 'playing', 'waiting', 'ended', 'seeking', 'seeked']) v.addEventListener(ev, shown);
   v.addEventListener('loadedmetadata', () => { ticks(); paint(); });
   v.addEventListener('durationchange', paint);
-  v.addEventListener('progress', buffered);
+  // the buffered line: also once the length is known (a small film can arrive whole before that), and on every paint
+  for (const ev of ['progress', 'durationchange', 'loadedmetadata', 'canplaythrough']) v.addEventListener(ev, buffered);
   v.addEventListener('timeupdate', () => { if (!ui.raf) paint(); });
   v.addEventListener('volumechange', sound);
   v.addEventListener('error', () => { if (v.getAttribute('src')) { ui.error.hidden = false; stage.dataset.state = 'error'; } });
@@ -150,8 +151,9 @@ function shown() {
 }
 
 function paint() {
-  const { v, stage } = ui, L = length() || ui.opts?.seconds || 0, t = v.currentTime || 0, f = L ? Math.min(1, t / L) : 0;
-  stage.style.setProperty('--p', f.toFixed(4));
+  const { v } = ui, L = length() || ui.opts?.seconds || 0, t = v.currentTime || 0, f = L ? Math.min(1, t / L) : 0;
+  ui.media.style.setProperty('--p', f.toFixed(4));  // on .sf-media: the bar is beside the stage, not in it
+  buffered();
   ui.cur.textContent = clock(t); ui.dur.textContent = L ? clock(L) : (ui.opts?.length || '0:00');
   ui.scrub.setAttribute('aria-valuemax', String(Math.round(L))); ui.scrub.setAttribute('aria-valuenow', String(Math.round(t)));
   const c = chapterAt(t); ui.scrub.setAttribute('aria-valuetext', `${clock(t)} of ${clock(L)}${c ? ', ' + c.name : ''}`);
@@ -161,7 +163,7 @@ function paint() {
 function buffered() {
   const { v } = ui, L = length(); if (!L) return; let end = 0;
   for (let i = 0; i < v.buffered.length; i++) if (v.buffered.start(i) <= v.currentTime + 0.5) end = Math.max(end, v.buffered.end(i));
-  ui.stage.style.setProperty('--b', Math.min(1, end / L).toFixed(4));
+  ui.media.style.setProperty('--b', Math.min(1, end / L).toFixed(4));
 }
 function sound() {
   const { v } = ui, off = v.muted || v.volume === 0;
@@ -210,7 +212,7 @@ export function openFilm(opts, opener) {
   d.querySelector('.sf-chaps').hidden = !ui.chapters.length;
   const src = pickSource(v, opts);
   if (v.getAttribute('src') !== src) { v.src = src; if (opts.poster) v.poster = opts.poster; }
-  ui.error.hidden = true; ui.stage.dataset.state = 'idle'; ui.stage.style.setProperty('--b', '0');
+  ui.error.hidden = true; ui.stage.dataset.state = 'idle'; ui.media.style.setProperty('--b', '0'); ui.media.style.setProperty('--p', '0');
   ui.opener = opener || document.activeElement;
   document.documentElement.classList.add('sf-lock');
   d.showModal();

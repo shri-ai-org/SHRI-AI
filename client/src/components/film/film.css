@@ -10,7 +10,12 @@
   width:min(70rem,calc(100vw - 2rem),max(26rem,calc((100dvh - 17rem) * 1.7778)));
   max-width:none;height:fit-content;max-height:calc(100dvh - 1rem);overflow:visible;font-family:inherit;line-height:1.4;
   -webkit-tap-highlight-color:transparent}
-.sf::backdrop{background:rgba(4,10,26,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.sf::backdrop{background:rgba(4,10,26,.92);-webkit-backdrop-filter:none;backdrop-filter:none}  /* none: a page's own dialog::backdrop blur (the demo's) would be redrawn on every frame */
+/* While the film is open the page under the (92 % opaque) backdrop fades out once the player is up, and its animations
+   pause: without a graphics chip, redrawing it and its glass blurs on every video frame dropped big screens to 9 fps.
+   (Switching the page's blurs off and on instead crashes WebKit on the second opening.) */
+html.sf-lock body>:not(.sf){opacity:0;transition:opacity 0s .25s}
+html.sf-lock body>:not(.sf),html.sf-lock body>:not(.sf) *,html.sf-lock body>:not(.sf) *::before,html.sf-lock body>:not(.sf) *::after{animation-play-state:paused!important}
 .sf [hidden]{display:none!important}
 .sf svg{display:block;fill:currentColor;stroke:none}
 .sf svg .sf-s{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -43,11 +48,12 @@ html.sf-lock{overflow:hidden}
 
 .sf-big{position:absolute;left:50%;top:50%;z-index:2;display:grid;place-items:center;width:5.4rem;height:5.4rem;border-radius:50%;transform:translate(-50%,-50%);
   border:3px solid transparent!important;background:linear-gradient(rgba(10,18,38,.72),rgba(10,18,38,.72)) padding-box,var(--sf-swoosh) border-box!important;
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 0 0 8px rgba(255,255,255,.07),0 20px 44px -12px rgba(0,0,0,.75);transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s}
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 0 0 8px rgba(255,255,255,.07),0 20px 44px -12px rgba(0,0,0,.75);transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility .2s}
 .sf-big svg{width:2.3rem;height:2.3rem;margin-left:.25rem}
-.sf-stage:not([data-state=idle]):not([data-state=paused]) .sf-big{opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.85)}
-.sf-spin{position:absolute;left:50%;top:50%;z-index:2;width:3.2rem;height:3.2rem;margin:-1.6rem 0 0 -1.6rem;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;animation:sf-turn .8s linear infinite;opacity:0;pointer-events:none;transition:opacity .2s}
-.sf-stage[data-state=waiting] .sf-spin{opacity:1}
+/* hidden while playing: visibility too, or its backdrop blur is redrawn over every video frame (9 fps without a graphics chip) */
+.sf-stage:not([data-state=idle]):not([data-state=paused]) .sf-big{opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,-50%) scale(.85)}
+.sf-spin{position:absolute;left:50%;top:50%;z-index:2;width:3.2rem;height:3.2rem;margin:-1.6rem 0 0 -1.6rem;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;animation:sf-turn .8s linear infinite paused;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,visibility .2s}
+.sf-stage[data-state=waiting] .sf-spin{opacity:1;visibility:visible;animation-play-state:running}
 @keyframes sf-turn{to{transform:rotate(360deg)}}
 .sf-error{position:absolute;inset:0;z-index:3;display:grid;place-items:center;margin:0;padding:1.5rem;text-align:center;background:rgba(6,12,28,.85);color:#fff;font-size:.95rem}
 
