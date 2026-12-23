@@ -129,25 +129,26 @@ const STROKE_PATHWAY = {
   external: true,
 };
 
-/* The narrated 40-second film of the demo (server/recording-tool, take v8: sample case 3, voice, soft music and live
-   captions burned in, in time with the voice). It plays in the shared film player (./film, the same file the demo page
-   uses), and loads only when opened. Chapters: one per narration line, from the take's chapters.json. */
+/* The narrated 68-second film of the demo (server/recording-tool, take v9: sample case 3, the MD's welcome and
+   disclaimer, voice, soft music and live captions burned in, in time with the voice). It plays in the shared film
+   player (./film, the same file the demo page uses), and loads only when opened. Chapters: one per narration line,
+   from the take's chapters.json. ?v=9 makes returning visitors fetch the new take (nginx caches /videos/ for 7 days). */
 const DEMO_VIDEO = {
-  src: '/videos/stroke-ai-pathway-demo.mp4',
-  webm: '/videos/stroke-ai-pathway-demo.webm',  // VP9 copy, only for a browser without H.264
-  poster: '/videos/stroke-ai-pathway-demo-poster.webp',
+  src: '/videos/stroke-ai-pathway-demo.mp4?v=9',
+  webm: '/videos/stroke-ai-pathway-demo.webm?v=9',  // VP9 copy, only for a browser without H.264
+  poster: '/videos/stroke-ai-pathway-demo-poster.webp?v=9',
   title: 'Shri AI Stroke Pathway · AI demo',
   sub: 'How the AI finds a stroke on a brain MRI',
   logo: '/images/brand/shri-ai-logo.webp',
-  length: '0:39',
+  length: '1:08',
   chapters: [
     { t: 0, name: 'Intro' },
-    { t: 8.96, name: 'One click' },
-    { t: 12.24, name: 'AI reads the scan' },
-    { t: 15.44, name: 'AI finds the stroke' },
-    { t: 21.27, name: 'AI outline vs expert' },
-    { t: 27.17, name: 'AI report' },
-    { t: 32.53, name: 'Research & Development' },
+    { t: 25.04, name: 'One click' },
+    { t: 28.2, name: 'AI reads the scan' },
+    { t: 31.28, name: 'AI finds the stroke' },
+    { t: 37.24, name: 'AI outline vs expert' },
+    { t: 42.19, name: 'AI report' },
+    { t: 47.26, name: 'Disclaimer' },
   ],
   cta: { label: 'Try the AI demo', href: STROKE_PATHWAY.href },
 };
