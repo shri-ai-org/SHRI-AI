@@ -15,7 +15,8 @@ import {
  *
  * SHRI Health, the hospital platform and the current priority, leads the
  * platforms as a full-width featured card with its own dark look and
- * problem-first copy; Stroke AI, the MRI Stroke Pathway demo and OncoTrace AI
+ * problem-first copy; Stroke AI Pathway (stroke-ai.org), the AI - Stroke MRI Analyser demo
+ * and OncoTrace AI
  * follow as three equal cards.
  *
  * Every illustration has its own box and never sits behind text: each card's
@@ -117,7 +118,7 @@ const HERO_POINTS = [
   { Icon: Activity, label: 'Real-time Monitoring', vars: accentVars('#1f9e9a', '#6fd3cf', '31, 158, 154') },
 ];
 
-/* Where the MRI Stroke Pathway card leads: the demo at /stroke/ on this site
+/* Where the AI - Stroke MRI Analyser card leads: the demo at /stroke/ on this site
    (nginx proxies /stroke/ to the DeepISLES_MRI container; its .env has
    PUBLIC_BASE_PATH=/stroke). `npm run dev` points it at the demo running
    locally instead (server/DeepISLES_MRI, scripts/start_local.sh); every
@@ -130,7 +131,7 @@ const STROKE_PATHWAY = {
 const MODULE_CARDS = [
   {
     id: 'stroke',
-    title: 'Stroke AI',
+    title: 'Stroke AI Pathway',
     tagline: 'AI for Faster Detection and Better Outcomes',
     emblem: 'brain',
     image: '/images/home/stroke-brain.webp',
@@ -152,7 +153,7 @@ const MODULE_CARDS = [
     // The DeepISLES MRI demo (shri-ai-org/DeepISLES_MRI, kept in server/),
     // at /stroke/ on this site. See STROKE_PATHWAY above.
     id: 'stroke-pathway',
-    title: 'MRI Stroke Pathway',
+    title: 'AI - Stroke MRI Analyser',
     tagline: 'MRI Stroke Lesion Analysis with DeepISLES · Research & Development work',
     emblem: 'pathway',
     // Sample case 3 from the demo, the three scans it reads (FLAIR, ADC and DWI,
@@ -167,9 +168,9 @@ const MODULE_CARDS = [
       { Icon: Ruler, label: 'Lesion Volume' },
       { Icon: MapPinned, label: 'Vascular Territory' },
     ],
-    cta: 'Stroke Pathway',
+    cta: 'Try the Stroke MRI Analyser',
     ...STROKE_PATHWAY,
-    // Violet, so it stands apart from the blue Stroke AI card beside it.
+    // Violet, so it stands apart from the blue Stroke AI Pathway card beside it.
     vars: { ...accentVars('#7B6FCD', '#a99ff0', '123, 111, 205', '#5a4db3'), '--c-tint-1': '#e9e5fb', '--c-tint-2': '#f5f2ff' },
   },
   {
