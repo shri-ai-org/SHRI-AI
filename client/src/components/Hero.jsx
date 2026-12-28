@@ -2,10 +2,8 @@ import { useId } from 'react';
 import { m, MotionConfig } from 'framer-motion';
 import {
   Activity, ArrowRight, Brain, BrainCircuit, ChartColumn, ChevronRight, ClipboardList,
-  Crosshair, Dna, HeartPulse, MapPinned, Play, Radar, Ruler, Scan, ScanLine, Users,
+  Crosshair, Dna, HeartPulse, MapPinned, Radar, Ruler, Scan, ScanLine, Users,
 } from 'lucide-react';
-import { openFilm } from './film/film.js';
-import './film/film.css';
 
 /**
  * Home page hero.
@@ -17,7 +15,7 @@ import './film/film.css';
  *
  * SHRI Health, the hospital platform and the current priority, leads the
  * platforms as a full-width featured card with its own dark look and
- * problem-first copy; Stroke AI, OncoTrace AI and the Stroke AI Pathway demo
+ * problem-first copy; Stroke AI, the MRI Stroke Pathway demo and OncoTrace AI
  * follow as three equal cards.
  *
  * Every illustration has its own box and never sits behind text: each card's
@@ -119,7 +117,7 @@ const HERO_POINTS = [
   { Icon: Activity, label: 'Real-time Monitoring', vars: accentVars('#1f9e9a', '#6fd3cf', '31, 158, 154') },
 ];
 
-/* Where the Stroke AI Pathway card leads: the demo at /stroke/ on this site
+/* Where the MRI Stroke Pathway card leads: the demo at /stroke/ on this site
    (nginx proxies /stroke/ to the DeepISLES_MRI container; its .env has
    PUBLIC_BASE_PATH=/stroke). `npm run dev` points it at the demo running
    locally instead (server/DeepISLES_MRI, scripts/start_local.sh); every
@@ -129,54 +127,8 @@ const STROKE_PATHWAY = {
   external: true,
 };
 
-/* The narrated 68-second film of the demo (server/recording-tool, take v9: sample case 3, the MD's welcome and
-   disclaimer, voice, soft music and live captions burned in, in time with the voice). It plays in the shared film
-   player (./film, the same file the demo page uses), and loads only when opened. Chapters: one per narration line,
-   from the take's chapters.json. ?v=9 makes returning visitors fetch the new take (nginx caches /videos/ for 7 days). */
-const DEMO_VIDEO = {
-  src: '/videos/stroke-ai-pathway-demo.mp4?v=9',
-  webm: '/videos/stroke-ai-pathway-demo.webm?v=9',  // VP9 copy, only for a browser without H.264
-  poster: '/videos/stroke-ai-pathway-demo-poster.webp?v=9',
-  title: 'Shri AI Stroke Pathway · AI demo',
-  sub: 'How the AI finds a stroke on a brain MRI',
-  logo: '/images/brand/shri-ai-logo.webp',
-  length: '1:08',
-  chapters: [
-    { t: 0, name: 'Intro' },
-    { t: 25.04, name: 'One click' },
-    { t: 28.2, name: 'AI reads the scan' },
-    { t: 31.28, name: 'AI finds the stroke' },
-    { t: 37.24, name: 'AI outline vs expert' },
-    { t: 42.19, name: 'AI report' },
-    { t: 47.26, name: 'Disclaimer' },
-  ],
-  cta: { label: 'Try the AI demo', href: STROKE_PATHWAY.href },
-};
-
 const MODULE_CARDS = [
   {
-    // The DeepISLES MRI demo (shri-ai-org/DeepISLES_MRI, kept in server/),
-    // at /stroke/ on this site. See STROKE_PATHWAY above.
-    id: 'stroke-pathway',
-    title: 'Stroke AI Pathway',
-    tagline: 'MRI Stroke Lesion Analysis with DeepISLES · Research & Development work',
-    emblem: 'pathway',
-    // Sample case 3 from the demo, with the AI's lesion outline as the demo
-    // draws it (orange, teal edge), cut out onto transparency.
-    image: '/images/home/stroke-pathway-mri.webp',
-    imageSize: [347, 460],
-    cutout: true,
-    features: [
-      { Icon: ScanLine, label: 'DWI, ADC & FLAIR MRI' },
-      { Icon: Crosshair, label: 'AI Lesion Outline' },
-      { Icon: Ruler, label: 'Lesion Volume' },
-      { Icon: MapPinned, label: 'Vascular Territory' },
-    ],
-    cta: 'Stroke AI Pathway Demo',
-    ...STROKE_PATHWAY,
-    video: DEMO_VIDEO,
-    vars: { ...accentVars('#013c9f', '#5b8ad6', '1, 60, 159', '#012f7d'), '--c-tint-1': '#dde7f8', '--c-tint-2': '#f0f5ff' },
-  },  {
     id: 'stroke',
     title: 'Stroke AI',
     tagline: 'AI for Faster Detection and Better Outcomes',
@@ -195,6 +147,30 @@ const MODULE_CARDS = [
     href: 'https://stroke-ai.org',
     external: true,
     vars: { ...accentVars('#2a6db5', '#6aa6e8', '42, 109, 181'), '--c-tint-1': '#dbe8fb', '--c-tint-2': '#f1f6ff' },
+  },
+  {
+    // The DeepISLES MRI demo (shri-ai-org/DeepISLES_MRI, kept in server/),
+    // at /stroke/ on this site. See STROKE_PATHWAY above.
+    id: 'stroke-pathway',
+    title: 'MRI Stroke Pathway',
+    tagline: 'MRI Stroke Lesion Analysis with DeepISLES · Research & Development work',
+    emblem: 'pathway',
+    // Sample case 3 from the demo, the three scans it reads (FLAIR, ADC and DWI,
+    // fanned), with the AI's lesion outline on the DWI as the demo draws it
+    // (orange, teal edge). Made from app/saved/case3.json; transparent.
+    image: '/images/home/mri-stroke-pathway-scans.webp',
+    imageSize: [420, 460],
+    cutout: true,
+    features: [
+      { Icon: ScanLine, label: 'DWI, ADC & FLAIR MRI' },
+      { Icon: Crosshair, label: 'AI Lesion Outline' },
+      { Icon: Ruler, label: 'Lesion Volume' },
+      { Icon: MapPinned, label: 'Vascular Territory' },
+    ],
+    cta: 'Stroke Pathway',
+    ...STROKE_PATHWAY,
+    // Violet, so it stands apart from the blue Stroke AI card beside it.
+    vars: { ...accentVars('#7B6FCD', '#a99ff0', '123, 111, 205', '#5a4db3'), '--c-tint-1': '#e9e5fb', '--c-tint-2': '#f5f2ff' },
   },
   {
     id: 'oncotrace',
@@ -650,71 +626,6 @@ const Hero = () => {
 
         .hh-btn:focus-visible { outline: 2px solid #3A82C4; outline-offset: 3px; }
 
-        /* Stroke AI Pathway: the demo link and the film side by side, 60 / 40. The film button sits above the card-wide
-           link (z-index 1), so it opens the film and the rest of the card still opens the demo. In a narrow card (a
-           1101-1279px laptop, a small phone) both drop the arrow and a size, so they always share one row. */
-        .hh-card { container-type: inline-size; }
-        .hh-card-actions {
-          margin-top: auto;
-          align-self: stretch;
-          display: grid;
-          grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-          gap: 0.6rem;
-        }
-        .hh-card-actions .hh-btn { margin-top: 0; min-width: 0; padding-inline: 0.9rem; white-space: nowrap; }
-        .hh-watch {
-          position: relative;
-          z-index: 2;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 0.5rem;
-          min-width: 0;
-          min-height: 46px;
-          padding: 0 0.75rem;
-          border: 1px solid rgba(var(--c-accent-rgb), 0.32);
-          border-radius: 8px;
-          background: rgba(255, 255, 255, 0.88);
-          color: var(--c-btn);
-          font-family: var(--font-sans);
-          font-size: var(--fs-sm);
-          font-weight: var(--fw-medium);
-          white-space: nowrap;
-          cursor: pointer;
-          transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-        }
-        .hh-watch-disc {
-          flex: none;
-          width: 26px;
-          height: 26px;
-          border-radius: 50%;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          background: linear-gradient(135deg, #cf0768, #6a1fa0 55%, #421ea3);
-          color: #fff;
-          box-shadow: 0 6px 14px -6px rgba(160, 11, 147, 0.7);
-          transition: transform 0.25s ease;
-        }
-        .hh-watch-disc svg { margin-left: 2px; }
-        .hh-watch-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-        .hh-watch:hover { background: #fff; border-color: var(--c-accent); box-shadow: 0 12px 24px -14px rgba(var(--c-accent-rgb), 0.8); }
-        .hh-watch:hover .hh-watch-disc { transform: scale(1.1); }
-        .hh-watch:focus-visible { outline: 2px solid #3A82C4; outline-offset: 3px; }
-        .hh-watch-short { display: none; }
-        @container (max-width: 400px) {
-          .hh-card-actions { gap: 0.45rem; }
-          .hh-card-actions .hh-btn svg { display: none; }
-          .hh-card-actions .hh-btn, .hh-watch { font-size: 0.8125rem; padding-inline: 0.55rem; }
-          .hh-watch { gap: 0.4rem; }
-          .hh-watch-disc { width: 22px; height: 22px; }
-        }
-        @container (max-width: 310px) {
-          .hh-card-actions .hh-btn { padding-inline: 0.4rem; letter-spacing: 0; }
-          .hh-watch-long { display: none; }
-          .hh-watch-short { display: inline; }
-        }
-
         /* ── Featured: SHRI Health ──
            Its own surface (deep hospital green, white type), not a variant of
            .hh-card, so the phone rule that unboxes the cards leaves it be.
@@ -945,8 +856,7 @@ const Hero = () => {
         @media (prefers-reduced-motion: reduce) {
           .hh-banner::after, .hh-feature::after, .hh-title-em { animation: none; }
           .hh-banner-media img { transition: none; }
-          .hh-corner, .hh-btn, .hh-btn svg, .hh-feat-icon, .hh-watch, .hh-watch-disc { transition: none; }
-          .hh-watch:hover .hh-watch-disc { transform: none; }
+          .hh-corner, .hh-btn, .hh-btn svg, .hh-feat-icon { transition: none; }
           .hh-features li:hover .hh-feat-icon { transform: none; }
           .hh-card:hover .hh-corner, .hh-card:focus-within .hh-corner,
           .hh-card:hover .hh-btn svg, .hh-card:focus-within .hh-btn svg,
@@ -1085,39 +995,14 @@ const Hero = () => {
                       />
                     </div>
                   </div>
-                  {card.video ? (
-                    <div className="hh-card-actions">
-                      <a
-                        className="hh-btn"
-                        aria-label={card.cta + (card.external ? ' (opens in new tab)' : '')}
-                        {...linkProps}
-                      >
-                        {card.cta}
-                        <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
-                      </a>
-                      <button
-                        type="button"
-                        className="hh-watch"
-                        aria-haspopup="dialog"
-                        aria-label={`Watch video: ${card.title} demo, ${card.video.length} with sound`}
-                        onClick={(e) => openFilm(card.video, e.currentTarget)}
-                      >
-                        <span className="hh-watch-disc" aria-hidden="true">
-                          <Play size={13} fill="currentColor" strokeWidth={0} />
-                        </span>
-                        <span className="hh-watch-label"><span className="hh-watch-long">Watch video</span><span className="hh-watch-short" aria-hidden="true">Video</span></span>
-                      </button>
-                    </div>
-                  ) : (
-                    <a
-                      className="hh-btn"
-                      aria-label={card.cta + (card.external ? ' (opens in new tab)' : '')}
-                      {...linkProps}
-                    >
-                      {card.cta}
-                      <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
-                    </a>
-                  )}
+                  <a
+                    className="hh-btn"
+                    aria-label={card.cta + (card.external ? ' (opens in new tab)' : '')}
+                    {...linkProps}
+                  >
+                    {card.cta}
+                    <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
+                  </a>
                 </m.article>
               );
             })}
