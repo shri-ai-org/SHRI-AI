@@ -15,7 +15,7 @@ import {
  *
  * SHRI Health, the hospital platform and the current priority, leads the
  * platforms as a full-width featured card with its own dark look and
- * problem-first copy; Stroke AI Pathway (stroke-ai.org), the AI - Stroke MRI Analyser demo
+ * problem-first copy; the AI - Stroke MRI Analyser demo, Stroke AI Pathway (stroke-ai.org)
  * and OncoTrace AI
  * follow as three equal cards.
  *
@@ -130,26 +130,6 @@ const STROKE_PATHWAY = {
 
 const MODULE_CARDS = [
   {
-    id: 'stroke',
-    title: 'Stroke AI Pathway',
-    tagline: 'AI for Faster Detection and Better Outcomes',
-    emblem: 'brain',
-    image: '/images/home/stroke-brain.webp',
-    imageSize: [425, 460],
-    // A transparent cut-out: shown as-is, with no edge fade.
-    cutout: true,
-    features: [
-      { Icon: ScanLine, label: 'CT / MRI Analysis' },
-      { Icon: Crosshair, label: 'Stroke Detection' },
-      { Icon: ClipboardList, label: 'AI Assessment' },
-      { Icon: ChartColumn, label: 'Monitoring & Follow-up' },
-    ],
-    cta: 'Stroke AI Platform',
-    href: 'https://stroke-ai.org',
-    external: true,
-    vars: { ...accentVars('#2a6db5', '#6aa6e8', '42, 109, 181'), '--c-tint-1': '#dbe8fb', '--c-tint-2': '#f1f6ff' },
-  },
-  {
     // The DeepISLES MRI demo (shri-ai-org/DeepISLES_MRI, kept in server/),
     // at /stroke/ on this site. See STROKE_PATHWAY above.
     id: 'stroke-pathway',
@@ -172,6 +152,26 @@ const MODULE_CARDS = [
     ...STROKE_PATHWAY,
     // Violet, so it stands apart from the blue Stroke AI Pathway card beside it.
     vars: { ...accentVars('#7B6FCD', '#a99ff0', '123, 111, 205', '#5a4db3'), '--c-tint-1': '#e9e5fb', '--c-tint-2': '#f5f2ff' },
+  },
+  {
+    id: 'stroke',
+    title: 'Stroke AI Pathway',
+    tagline: 'AI for Faster Detection and Better Outcomes',
+    emblem: 'brain',
+    image: '/images/home/stroke-brain.webp',
+    imageSize: [425, 460],
+    // A transparent cut-out: shown as-is, with no edge fade.
+    cutout: true,
+    features: [
+      { Icon: ScanLine, label: 'CT / MRI Analysis' },
+      { Icon: Crosshair, label: 'Stroke Detection' },
+      { Icon: ClipboardList, label: 'AI Assessment' },
+      { Icon: ChartColumn, label: 'Monitoring & Follow-up' },
+    ],
+    cta: 'Stroke AI Platform',
+    href: 'https://stroke-ai.org',
+    external: true,
+    vars: { ...accentVars('#2a6db5', '#6aa6e8', '42, 109, 181'), '--c-tint-1': '#dbe8fb', '--c-tint-2': '#f1f6ff' },
   },
   {
     id: 'oncotrace',
